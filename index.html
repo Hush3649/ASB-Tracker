@@ -1,583 +1,317 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>6 Lyne Street — ASB Evidence Tracker</title>
-  <style>
-    :root {
-      --critical: #c00000;
-      --critical-bg: #fce4e4;
-      --high: #e07b00;
-      --high-bg: #fce4d6;
-      --medium: #856f00;
-      --medium-bg: #fff2cc;
-      --low: #2d7a2d;
-      --low-bg: #e2efda;
-      --border: #d0d5dd;
-      --text: #1a1a2e;
-      --muted: #667085;
-      --bg: #f8f9fc;
-      --card: #ffffff;
-      --accent: #1a3a6b;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>6 Lyne Street — ASB Incident Tracker</title>
+<meta name="description" content="Log, track and report antisocial behaviour incidents at 6 Lyne Street." />
+<meta name="theme-color" content="#1e2126" />
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" />
+<link rel="icon" href="icons/favicon-16.png" sizes="16x16" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="ASB Tracker" />
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-    }
-
-    header {
-      background: var(--accent);
-      color: white;
-      padding: 18px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.01em; }
-    header p  { font-size: 0.8rem; opacity: 0.8; margin-top: 2px; }
-
-    #last-updated { font-size: 0.75rem; opacity: 0.7; white-space: nowrap; }
-
-    .container { max-width: 1400px; margin: 0 auto; padding: 20px 16px; }
-
-    /* Stats bar */
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px 16px;
-      text-align: center;
-    }
-
-    .stat-card .val { font-size: 1.8rem; font-weight: 700; line-height: 1; }
-    .stat-card .lbl { font-size: 0.72rem; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
-    .stat-card.crit .val { color: var(--critical); }
-    .stat-card.high .val { color: var(--high); }
-    .stat-card.med  .val { color: var(--medium); }
-
-    /* Filters */
-    .filters {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: flex-end;
-    }
-
-    .filter-group { display: flex; flex-direction: column; gap: 4px; }
-    .filter-group label { font-size: 0.7rem; font-weight: 600; color: var(--muted); text-transform: uppercase; }
-
-    .filters input, .filters select {
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 0.82rem;
-      background: white;
-      color: var(--text);
-      height: 32px;
-    }
-
-    .filters input[type=text] { width: 220px; }
-    .filters select { min-width: 130px; }
-    .filters input[type=date] { width: 140px; }
-
-    #clear-btn {
-      background: none;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0 14px;
-      height: 32px;
-      cursor: pointer;
-      font-size: 0.82rem;
-      color: var(--muted);
-      align-self: flex-end;
-    }
-    #clear-btn:hover { background: var(--bg); }
-
-    /* Result count */
-    #result-count {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-      padding-left: 2px;
-    }
-
-    /* Table */
-    .table-wrap {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-
-    table { width: 100%; border-collapse: collapse; }
-
-    thead th {
-      background: #f1f4f9;
-      padding: 10px 12px;
-      text-align: left;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-      user-select: none;
-      white-space: nowrap;
-    }
-
-    thead th:hover { background: #e8ecf4; }
-    thead th .sort-arrow { opacity: 0.4; margin-left: 4px; }
-    thead th.sorted .sort-arrow { opacity: 1; }
-
-    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
-    tbody tr:last-child { border-bottom: none; }
-    tbody tr:hover { background: #f7f9fc; }
-
-    td { padding: 9px 12px; vertical-align: top; font-size: 0.82rem; }
-
-    .sev-badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 20px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
-    }
-
-    .sev-critical { background: var(--critical-bg); color: var(--critical); }
-    .sev-high     { background: var(--high-bg);     color: var(--high); }
-    .sev-medium   { background: var(--medium-bg);   color: var(--medium); }
-    .sev-low      { background: var(--low-bg);      color: var(--low); }
-
-    tr.row-critical td:first-child { border-left: 3px solid var(--critical); }
-    tr.row-high     td:first-child { border-left: 3px solid var(--high); }
-    tr.row-medium   td:first-child { border-left: 3px solid var(--medium); }
-    tr.row-low      td:first-child { border-left: 3px solid var(--low); }
-
-    .desc-cell { max-width: 380px; }
-    .desc-short { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .desc-cell.expanded .desc-short { -webkit-line-clamp: unset; overflow: visible; }
-    .expand-btn { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 0.72rem; padding: 0; margin-top: 2px; }
-
-    .flags-cell { max-width: 200px; color: var(--critical); font-size: 0.75rem; font-style: italic; }
-
-    .cat-tag {
-      display: inline-block;
-      background: #eef2ff;
-      color: #3730a3;
-      border-radius: 4px;
-      padding: 1px 6px;
-      font-size: 0.7rem;
-      white-space: nowrap;
-    }
-
-    /* Loading / error */
-    #loading, #error-msg {
-      text-align: center;
-      padding: 60px 20px;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-    #error-msg { color: var(--critical); }
-
-    .spinner {
-      width: 32px; height: 32px;
-      border: 3px solid var(--border);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 0 auto 12px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* Pagination */
-    .pagination {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
-      padding: 12px 16px;
-      border-top: 1px solid var(--border);
-      background: #f9fafb;
-    }
-
-    .page-btn {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .page-btn:hover:not(:disabled) { background: #eef2ff; }
-    .page-btn:disabled { opacity: 0.4; cursor: default; }
-    .page-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
-    #page-info { font-size: 0.78rem; color: var(--muted); }
-
-    /* Evidence highlight */
-    .has-video { color: #7c3aed; font-weight: 600; }
-    .has-photo { color: #0369a1; font-weight: 600; }
-
-    @media (max-width: 768px) {
-      table { font-size: 0.75rem; }
-      .hide-mobile { display: none; }
-      .filters input[type=text] { width: 160px; }
-    }
-  </style>
+<link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
 
-<header>
-  <div>
-    <h1>6 Lyne Street, Edinburgh — ASB Evidence Tracker</h1>
-    <p>Flat 15 · Tenant: Natasha · Landlord: Link Housing Association · Case Ref: CM20135</p>
+<header class="topbar">
+  <img class="brand-mark" src="icons/icon-96.png" alt="" />
+  <div class="brand-text">
+    <h1>6 Lyne Street, Edinburgh</h1>
+    <div class="subtitle">ASB Incident Tracker · Case Ref CM20135</div>
   </div>
-  <div id="last-updated">Loading…</div>
+  <div class="top-actions">
+    <button id="install-btn">⬇ Install app</button>
+  </div>
 </header>
 
-<div class="container">
+<nav class="tabs-desktop">
+  <div class="tabs-inner" id="tabs-desktop-inner"></div>
+</nav>
 
-  <!-- Stats -->
-  <div class="stats" id="stats-bar">
-    <div class="stat-card"><div class="val" id="s-total">—</div><div class="lbl">Total Incidents</div></div>
-    <div class="stat-card crit"><div class="val" id="s-critical">—</div><div class="lbl">Critical</div></div>
-    <div class="stat-card high"><div class="val" id="s-high">—</div><div class="lbl">High</div></div>
-    <div class="stat-card med"><div class="val" id="s-medium">—</div><div class="lbl">Medium</div></div>
-    <div class="stat-card"><div class="val" id="s-noise">—</div><div class="lbl">Noise</div></div>
-    <div class="stat-card"><div class="val" id="s-verbal">—</div><div class="lbl">Verbal / Threats</div></div>
-    <div class="stat-card"><div class="val" id="s-violence">—</div><div class="lbl">Violence</div></div>
-    <div class="stat-card"><div class="val" id="s-video">—</div><div class="lbl">Video Evidence</div></div>
-  </div>
+<main class="container">
 
-  <!-- Filters -->
-  <div class="filters">
-    <div class="filter-group">
-      <label>Search</label>
-      <input type="text" id="f-search" placeholder="Description, category, reference…" />
+  <!-- ============ TIMELINE / DASHBOARD ============ -->
+  <section id="view-timeline" class="view active">
+    <div class="view-header">
+      <div>
+        <h2>Incident Timeline</h2>
+        <p id="last-updated">Loading…</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" id="export-csv-btn">⬇ CSV</button>
+        <button class="btn btn-outline btn-sm" id="export-xlsx-btn">⬇ Excel</button>
+        <button class="btn btn-primary btn-sm" data-goto="view-log">＋ Log incident</button>
+      </div>
     </div>
-    <div class="filter-group">
-      <label>Severity</label>
-      <select id="f-severity">
-        <option value="">All severities</option>
-        <option value="critical">Critical</option>
-        <option value="high">High</option>
-        <option value="medium">Medium</option>
-        <option value="low">Low</option>
-      </select>
+
+    <div class="evidence-banner">
+      <div class="eb-text">
+        <h3>📁 Evidence folder</h3>
+        <p>All photos, videos, emails and screenshots referenced in the log are kept here.</p>
+      </div>
+      <div class="eb-actions">
+        <a class="btn btn-dark btn-sm" href="https://drive.google.com/drive/folders/1Xi-oNDQiaa6dbl7DHQ9GW8-BEFJFlY_K?usp=sharing" target="_blank" rel="noopener">View evidence</a>
+        <a class="btn btn-primary btn-sm" href="https://drive.google.com/drive/folders/1mnOdzs7q8tlWWfRhibqep4V8W8eqrgc1?usp=sharing" target="_blank" rel="noopener">＋ Upload evidence</a>
+      </div>
     </div>
-    <div class="filter-group">
-      <label>Category</label>
-      <select id="f-category">
-        <option value="">All categories</option>
-      </select>
+
+    <div class="stats" id="stats-bar">
+      <div class="stat-card accent"><div class="val" id="s-total">—</div><div class="lbl">Total incidents</div></div>
+      <div class="stat-card crit"><div class="val" id="s-critical">—</div><div class="lbl">Critical</div></div>
+      <div class="stat-card high"><div class="val" id="s-high">—</div><div class="lbl">High</div></div>
+      <div class="stat-card med"><div class="val" id="s-medium">—</div><div class="lbl">Medium</div></div>
+      <div class="stat-card low"><div class="val" id="s-low">—</div><div class="lbl">Low</div></div>
+      <div class="stat-card"><div class="val" id="s-video">—</div><div class="lbl">Video evidence</div></div>
+      <div class="stat-card"><div class="val" id="s-photo">—</div><div class="lbl">Photo evidence</div></div>
+      <div class="stat-card"><div class="val" id="s-30d">—</div><div class="lbl">Last 30 days</div></div>
     </div>
-    <div class="filter-group">
-      <label>From date</label>
-      <input type="date" id="f-from" value="2024-01-01" />
+
+    <div class="filters">
+      <div class="filter-group">
+        <label>Search</label>
+        <input type="text" id="f-search" placeholder="Description, category, reference…" />
+      </div>
+      <div class="filter-group">
+        <label>Severity</label>
+        <select id="f-severity">
+          <option value="">All severities</option>
+          <option value="critical">Critical</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Category</label>
+        <select id="f-category"><option value="">All categories</option></select>
+      </div>
+      <div class="filter-group">
+        <label>From date</label>
+        <input type="date" id="f-from" />
+      </div>
+      <div class="filter-group">
+        <label>To date</label>
+        <input type="date" id="f-to" />
+      </div>
+      <div class="filter-group">
+        <label>Evidence</label>
+        <select id="f-evidence">
+          <option value="">Any</option>
+          <option value="video">Has video</option>
+          <option value="photo">Has photo</option>
+          <option value="email">Has email</option>
+        </select>
+      </div>
+      <button class="btn btn-ghost" id="clear-btn">Clear filters</button>
+      <div class="filter-spacer"></div>
+      <div class="view-toggle">
+        <button id="toggle-timeline" class="active">Timeline</button>
+        <button id="toggle-table">Table</button>
+      </div>
     </div>
-    <div class="filter-group">
-      <label>To date</label>
-      <input type="date" id="f-to" />
+
+    <div id="result-count"></div>
+
+    <div id="loading"><div class="spinner"></div>Loading incidents…</div>
+    <div id="error-msg" class="error-msg" style="display:none"></div>
+
+    <div id="timeline-view" style="display:none">
+      <div class="timeline-list" id="timeline-list"></div>
+      <div class="pagination" id="timeline-pagination"></div>
     </div>
-    <div class="filter-group">
-      <label>Evidence</label>
-      <select id="f-evidence">
-        <option value="">Any</option>
-        <option value="video">Has video</option>
-        <option value="photo">Has photo</option>
-        <option value="email">Has email</option>
-      </select>
+
+    <div id="table-view" style="display:none">
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table id="incidents-table">
+            <thead>
+              <tr>
+                <th data-col="datetime">Date <span class="sort-arrow">↕</span></th>
+                <th data-col="severity">Severity <span class="sort-arrow">↕</span></th>
+                <th data-col="category">Category <span class="sort-arrow">↕</span></th>
+                <th data-col="description">Description <span class="sort-arrow">↕</span></th>
+                <th data-col="reporter" class="hide-mobile">Reported by <span class="sort-arrow">↕</span></th>
+                <th data-col="reported" class="hide-mobile">Reported to <span class="sort-arrow">↕</span></th>
+                <th data-col="evidence" class="hide-mobile">Evidence <span class="sort-arrow">↕</span></th>
+                <th data-col="flags" class="hide-mobile">Flags <span class="sort-arrow">↕</span></th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="table-pagination"></div>
+      </div>
     </div>
-    <button id="clear-btn">Clear filters</button>
-  </div>
+  </section>
 
-  <div id="result-count"></div>
-
-  <!-- Table -->
-  <div class="table-wrap">
-    <div id="loading"><div class="spinner"></div>Loading incidents from Supabase…</div>
-    <div id="error-msg" style="display:none"></div>
-    <div id="table-container" style="display:none">
-      <table id="incidents-table">
-        <thead>
-          <tr>
-            <th data-col="datetime">Date <span class="sort-arrow">↕</span></th>
-            <th data-col="severity">Severity <span class="sort-arrow">↕</span></th>
-            <th data-col="category">Category <span class="sort-arrow">↕</span></th>
-            <th data-col="description">Description <span class="sort-arrow">↕</span></th>
-            <th data-col="reported" class="hide-mobile">Reported To <span class="sort-arrow">↕</span></th>
-            <th data-col="evidence" class="hide-mobile">Evidence <span class="sort-arrow">↕</span></th>
-            <th data-col="flags" class="hide-mobile">Strategic Flags <span class="sort-arrow">↕</span></th>
-          </tr>
-        </thead>
-        <tbody id="table-body"></tbody>
-      </table>
-      <div class="pagination" id="pagination"></div>
+  <!-- ============ LOG INCIDENT ============ -->
+  <section id="view-log" class="view">
+    <div class="view-header">
+      <div>
+        <h2>Log a new incident</h2>
+        <p>Takes under a minute. Do it as soon as possible after something happens.</p>
+      </div>
     </div>
-  </div>
 
-</div>
+    <div class="form-note">
+      <span class="fn-icon">🔒</span>
+      <div>Entries can be added but <strong>never edited or deleted</strong> once submitted — this keeps the log a reliable, tamper-proof record for housing officers, police or court use.</div>
+    </div>
 
-<script>
-  // ── Supabase config ──────────────────────────────────────────────
-  const SUPABASE_URL = 'https://udddpsckpilvkgqurvkw.supabase.co';
-  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkZGRwc2NrcGlsdmtncXVydmt3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU1NjI0NTgsImV4cCI6MjA5MTEzODQ1OH0.4m_fihdoFmML9leayl7QHvzeWbMm9zYQfWJmCjJsGZ4';
+    <form class="form-card" id="incident-form">
+      <div class="form-grid">
+        <div class="field full">
+          <label>Severity</label>
+          <div class="severity-picker" id="severity-picker">
+            <label class="sev-choice critical"><input type="radio" name="severity" value="Critical" required><span class="sev-choice-box">Critical</span></label>
+            <label class="sev-choice high"><input type="radio" name="severity" value="High"><span class="sev-choice-box">High</span></label>
+            <label class="sev-choice medium"><input type="radio" name="severity" value="Medium" checked><span class="sev-choice-box">Medium</span></label>
+            <label class="sev-choice low"><input type="radio" name="severity" value="Low"><span class="sev-choice-box">Low</span></label>
+          </div>
+        </div>
 
-  // ── State ────────────────────────────────────────────────────────
-  let allIncidents = [];
-  let filtered    = [];
-  let sortCol     = 'datetime';
-  let sortDir     = 'desc';
-  let page        = 1;
-  const PAGE_SIZE = 50;
+        <div class="field">
+          <label>Date &amp; time</label>
+          <input type="datetime-local" id="f-datetime" required />
+        </div>
 
-  // ── Fetch all incidents ──────────────────────────────────────────
-  async function fetchIncidents() {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/incidents?select=*&order=datetime.desc&limit=1000`,
-      { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
-    );
-    if (!res.ok) throw new Error(`Supabase error ${res.status}: ${await res.text()}`);
-    return res.json();
-  }
+        <div class="field">
+          <label>Category</label>
+          <input type="text" id="f-in-category" list="category-list" placeholder="e.g. Noise, Verbal abuse…" required />
+          <datalist id="category-list"></datalist>
+        </div>
 
-  // ── Init ─────────────────────────────────────────────────────────
-  async function init() {
-    try {
-      allIncidents = await fetchIncidents();
+        <div class="field">
+          <label>Reported by <span class="hint">(your name)</span></label>
+          <input type="text" id="f-in-reporter" placeholder="Your name" required />
+        </div>
 
-      // Update timestamp
-      document.getElementById('last-updated').textContent =
-        `${allIncidents.length} incidents · refreshed ${new Date().toLocaleString('en-GB')}`;
+        <div class="field">
+          <label>Location</label>
+          <input type="text" id="f-in-location" list="location-list" placeholder="e.g. Communal corridor, Flat 15" />
+          <datalist id="location-list"></datalist>
+        </div>
 
-      // Populate category filter
-      const cats = [...new Set(allIncidents.map(r => r.category).filter(Boolean))].sort();
-      const catSel = document.getElementById('f-category');
-      cats.forEach(c => {
-        const opt = document.createElement('option');
-        opt.value = c; opt.textContent = c;
-        catSel.appendChild(opt);
-      });
+        <div class="field full">
+          <label>What happened?</label>
+          <textarea id="f-in-description" placeholder="Describe what happened, as much detail as you can…" required></textarea>
+        </div>
 
-      buildStats(allIncidents);
-      applyFilters();
+        <div class="field">
+          <label>Witnesses <span class="hint">(optional)</span></label>
+          <input type="text" id="f-in-witnesses" placeholder="e.g. Neighbour in Flat 12, or None" />
+        </div>
 
-      document.getElementById('loading').style.display = 'none';
-      document.getElementById('table-container').style.display = 'block';
-    } catch (err) {
-      document.getElementById('loading').style.display = 'none';
-      const errEl = document.getElementById('error-msg');
-      errEl.style.display = 'block';
-      errEl.textContent = `Failed to load data: ${err.message}`;
-    }
-  }
+        <div class="field">
+          <label>Reported to <span class="hint">(optional)</span></label>
+          <input type="text" id="f-in-reported" list="reported-list" placeholder="e.g. Police, Link Housing" />
+          <datalist id="reported-list"></datalist>
+        </div>
 
-  // ── Stats ────────────────────────────────────────────────────────
-  function buildStats(data) {
-    const sev = s => data.filter(r => (r.severity||'').toLowerCase() === s).length;
-    const cat = c => data.filter(r => (r.category||'').toLowerCase().includes(c)).length;
-    const vid = data.filter(r => (r.evidence||'').toLowerCase().includes('.mp4')).length;
+        <div class="field">
+          <label>How was this logged?</label>
+          <select id="f-in-source">
+            <option>Web App</option>
+            <option>Phone call</option>
+            <option>WhatsApp</option>
+            <option>Email</option>
+            <option>In person</option>
+          </select>
+        </div>
 
-    document.getElementById('s-total').textContent    = data.length;
-    document.getElementById('s-critical').textContent = sev('critical');
-    document.getElementById('s-high').textContent     = sev('high');
-    document.getElementById('s-medium').textContent   = sev('medium');
-    document.getElementById('s-noise').textContent    = cat('noise');
-    document.getElementById('s-verbal').textContent   = cat('verbal') + cat('threat');
-    document.getElementById('s-violence').textContent = cat('violence');
-    document.getElementById('s-video').textContent    = vid;
-  }
+        <div class="field">
+          <label>Evidence reference <span class="hint">(optional)</span></label>
+          <input type="text" id="f-in-evidence" placeholder="e.g. video1.mp4, photo of damage" />
+        </div>
 
-  // ── Filters ──────────────────────────────────────────────────────
-  function applyFilters() {
-    const search   = document.getElementById('f-search').value.toLowerCase();
-    const severity = document.getElementById('f-severity').value.toLowerCase();
-    const category = document.getElementById('f-category').value.toLowerCase();
-    const from     = document.getElementById('f-from').value;
-    const to       = document.getElementById('f-to').value;
-    const evidence = document.getElementById('f-evidence').value.toLowerCase();
+        <div class="field full">
+          <label>Strategic flags <span class="hint">(optional — anything a case handler must not miss)</span></label>
+          <input type="text" id="f-in-flags" placeholder="e.g. explicit threat, potential criminal offence" />
+        </div>
+      </div>
 
-    filtered = allIncidents.filter(r => {
-      if (severity && (r.severity||'').toLowerCase() !== severity) return false;
-      if (category && (r.category||'').toLowerCase() !== category) return false;
-      if (from && r.datetime < from) return false;
-      if (to   && r.datetime.slice(0,10) > to) return false;
-      if (evidence) {
-        const ev = (r.evidence||'').toLowerCase();
-        if (evidence === 'video' && !ev.includes('.mp4') && !ev.includes('video')) return false;
-        if (evidence === 'photo' && !ev.includes('.jpg') && !ev.includes('.jpeg') && !ev.includes('photo') && !ev.includes('.png')) return false;
-        if (evidence === 'email' && !ev.includes('email') && !ev.includes('gmail')) return false;
-      }
-      if (search) {
-        const haystack = [r.description, r.category, r.reference, r.evidence, r.flags, r.location, r.reporter]
-          .join(' ').toLowerCase();
-        if (!haystack.includes(search)) return false;
-      }
-      return true;
-    });
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="submit-incident-btn">Save incident</button>
+        <span class="hint" id="form-status"></span>
+      </div>
+    </form>
 
-    sortData();
-    page = 1;
-    renderTable();
-  }
+    <div class="evidence-banner section-gap">
+      <div class="eb-text">
+        <h3>📎 Got a photo, video or screenshot?</h3>
+        <p>Upload it to the evidence folder using today's date in the filename so it can be matched to this entry.</p>
+      </div>
+      <div class="eb-actions">
+        <a class="btn btn-primary btn-sm" href="https://drive.google.com/drive/folders/1mnOdzs7q8tlWWfRhibqep4V8W8eqrgc1?usp=sharing" target="_blank" rel="noopener">＋ Upload evidence</a>
+      </div>
+    </div>
+  </section>
 
-  // ── Sort ─────────────────────────────────────────────────────────
-  function sortData() {
-    filtered.sort((a, b) => {
-      let av = (a[sortCol] || '').toString().toLowerCase();
-      let bv = (b[sortCol] || '').toString().toLowerCase();
-      if (sortCol === 'datetime') { av = a.datetime || ''; bv = b.datetime || ''; }
-      const cmp = av < bv ? -1 : av > bv ? 1 : 0;
-      return sortDir === 'asc' ? cmp : -cmp;
-    });
-  }
+  <!-- ============ CONTACTS ============ -->
+  <section id="view-contacts" class="view">
+    <div class="view-header">
+      <div>
+        <h2>Contacts</h2>
+        <p>Everyone involved in this case — tap a number or email to reach them.</p>
+      </div>
+    </div>
+    <div id="contacts-loading"><div class="spinner"></div>Loading contacts…</div>
+    <div id="contacts-empty" class="empty-state" style="display:none">
+      <div class="empty-icon">📇</div>
+      <p><strong>No contacts added yet.</strong></p>
+      <p>Contacts are managed directly in the Supabase <code>contacts</code> table.</p>
+    </div>
+    <div class="contacts-grid" id="contacts-grid" style="display:none"></div>
+  </section>
 
-  // ── Render ───────────────────────────────────────────────────────
-  function renderTable() {
-    const tbody = document.getElementById('table-body');
-    tbody.innerHTML = '';
+  <!-- ============ REPORT ============ -->
+  <section id="view-report" class="view">
+    <div class="view-header">
+      <div>
+        <h2>Reports</h2>
+        <p>An attractive, shareable summary for housing officers, police or a court bundle.</p>
+      </div>
+    </div>
 
-    const start = (page - 1) * PAGE_SIZE;
-    const slice = filtered.slice(start, start + PAGE_SIZE);
+    <div class="report-toolbar">
+      <div class="filter-group">
+        <label>From</label>
+        <input type="date" id="r-from" />
+      </div>
+      <div class="filter-group">
+        <label>To</label>
+        <input type="date" id="r-to" />
+      </div>
+      <button class="btn btn-outline btn-sm" id="report-refresh-btn">Update report</button>
+      <div class="filter-spacer"></div>
+      <button class="btn btn-primary btn-sm" id="report-print-btn">🖨 Print / Save as PDF</button>
+    </div>
 
-    document.getElementById('result-count').textContent =
-      `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, filtered.length)} of ${filtered.length} incidents`;
+    <div class="report-sheet" id="report-sheet">
+      <div id="report-loading"><div class="spinner"></div>Building report…</div>
+      <div id="report-content" style="display:none"></div>
+    </div>
+  </section>
 
-    slice.forEach(r => {
-      const sev = (r.severity || 'low').toLowerCase();
-      const tr = document.createElement('tr');
-      tr.className = `row-${sev}`;
+</main>
 
-      const dt = r.datetime ? r.datetime.slice(0, 16).replace('T', ' ') : '—';
-      const evidence = r.evidence || '';
-      const evidenceHtml = evidence
-        ? evidence.replace(/([^\s,]+\.mp4)/gi, '<span class="has-video">$1</span>')
-                  .replace(/([^\s,]+\.(jpg|jpeg|png))/gi, '<span class="has-photo">$1</span>')
-        : '—';
+<nav class="tabs-mobile" id="tabs-mobile"></nav>
 
-      tr.innerHTML = `
-        <td style="white-space:nowrap">${dt}</td>
-        <td><span class="sev-badge sev-${sev}">${sev}</span></td>
-        <td><span class="cat-tag">${escHtml(r.category || '—')}</span></td>
-        <td class="desc-cell">
-          <div class="desc-short">${escHtml(r.description || '—')}</div>
-          ${(r.description || '').length > 120 ? '<button class="expand-btn" onclick="toggleDesc(this)">show more</button>' : ''}
-        </td>
-        <td class="hide-mobile">${escHtml(r.reported || '—')}</td>
-        <td class="hide-mobile">${evidenceHtml}</td>
-        <td class="flags-cell hide-mobile">${escHtml(r.flags || '')}</td>
-      `;
-      tbody.appendChild(tr);
-    });
+<div id="toast-wrap"></div>
 
-    renderPagination();
-    updateSortArrows();
-  }
-
-  function escHtml(str) {
-    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  }
-
-  function toggleDesc(btn) {
-    const cell = btn.previousElementSibling.parentElement;
-    cell.classList.toggle('expanded');
-    btn.textContent = cell.classList.contains('expanded') ? 'show less' : 'show more';
-  }
-
-  // ── Pagination ───────────────────────────────────────────────────
-  function renderPagination() {
-    const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
-    const pag = document.getElementById('pagination');
-    pag.innerHTML = '';
-    if (totalPages <= 1) return;
-
-    const prev = document.createElement('button');
-    prev.className = 'page-btn'; prev.textContent = '← Prev';
-    prev.disabled = page === 1;
-    prev.onclick = () => { page--; renderTable(); };
-    pag.appendChild(prev);
-
-    const info = document.createElement('span');
-    info.id = 'page-info';
-    info.textContent = `Page ${page} of ${totalPages}`;
-    pag.appendChild(info);
-
-    const next = document.createElement('button');
-    next.className = 'page-btn'; next.textContent = 'Next →';
-    next.disabled = page === totalPages;
-    next.onclick = () => { page++; renderTable(); };
-    pag.appendChild(next);
-  }
-
-  // ── Sort header clicks ───────────────────────────────────────────
-  document.querySelectorAll('thead th[data-col]').forEach(th => {
-    th.addEventListener('click', () => {
-      const col = th.dataset.col;
-      if (sortCol === col) {
-        sortDir = sortDir === 'asc' ? 'desc' : 'asc';
-      } else {
-        sortCol = col;
-        sortDir = col === 'datetime' ? 'desc' : 'asc';
-      }
-      sortData();
-      page = 1;
-      renderTable();
-    });
-  });
-
-  function updateSortArrows() {
-    document.querySelectorAll('thead th[data-col]').forEach(th => {
-      th.classList.remove('sorted');
-      th.querySelector('.sort-arrow').textContent = '↕';
-      if (th.dataset.col === sortCol) {
-        th.classList.add('sorted');
-        th.querySelector('.sort-arrow').textContent = sortDir === 'asc' ? '↑' : '↓';
-      }
-    });
-  }
-
-  // ── Filter events ────────────────────────────────────────────────
-  ['f-search','f-severity','f-category','f-from','f-to','f-evidence'].forEach(id => {
-    document.getElementById(id).addEventListener('input', applyFilters);
-    document.getElementById(id).addEventListener('change', applyFilters);
-  });
-
-  document.getElementById('clear-btn').addEventListener('click', () => {
-    document.getElementById('f-search').value   = '';
-    document.getElementById('f-severity').value = '';
-    document.getElementById('f-category').value = '';
-    document.getElementById('f-from').value     = '2024-01-01';
-    document.getElementById('f-to').value       = '';
-    document.getElementById('f-evidence').value = '';
-    applyFilters();
-  });
-
-  // ── Start ────────────────────────────────────────────────────────
-  init();
-</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/app.js"></script>
+<script src="js/timeline.js"></script>
+<script src="js/incident-form.js"></script>
+<script src="js/contacts.js"></script>
+<script src="js/report.js"></script>
+<script src="js/pwa.js"></script>
 </body>
 </html>
